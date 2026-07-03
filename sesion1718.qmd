@@ -1,0 +1,1487 @@
+---
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    transition: fade
+    font-family: 'Trebuchet MS'
+    scrollable: true
+---
+
+<style>
+body { font-family: 'Trebuchet MS', sans-serif; }
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 { color: #1A5F7A; }
+.reveal { font-family: 'Trebuchet MS', sans-serif; }
+.reveal pre { font-size: 0.72em; }
+.big-center { text-align:center; font-size: 1.4em; line-height: 1.6; margin-top: 30px; }
+
+/* Principle banner */
+.principle-banner {
+  text-align:center;
+  margin-top: 30px;
+  padding: 28px;
+  border-radius: 14px;
+  background: rgba(26, 95, 122, 0.06);
+  border: 2px solid #1A5F7A;
+}
+.principle-banner .num {
+  font-size: 1.1em;
+  letter-spacing: 3px;
+  color: #0d3a47;
+  font-weight: 700;
+}
+.principle-banner .name {
+  font-size: 2.2em;
+  font-weight: 700;
+  color: #1A5F7A;
+  margin: 8px 0;
+}
+.principle-banner .tag {
+  font-size: 1.1em;
+  color: #555;
+}
+
+/* QCM Styles */
+.qcm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 24px;
+}
+.qcm-option {
+  background: #f0f4f8;
+  border: 2px solid #bdc3c7;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 0.95em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  font-family: 'Trebuchet MS', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.qcm-option:hover { border-color: #1A5F7A; background: #ebf4f7; }
+.qcm-option.correct {
+  background: #d5f5e3;
+  border-color: #27ae60;
+  color: #1e8449;
+  font-weight: 700;
+}
+.qcm-option.wrong {
+  background: #fde8e8;
+  border-color: #e74c3c;
+  color: #c0392b;
+}
+.qcm-option .badge {
+  font-size: 1.2em;
+  min-width: 24px;
+}
+.qcm-label {
+  font-weight: 700;
+  color: #1A5F7A;
+  margin-right: 4px;
+}
+.qcm-question {
+  font-size: 1.25em;
+  font-weight: 600;
+  color: #2c3e50;
+  background: #ebf4f7;
+  border-left: 5px solid #1A5F7A;
+  padding: 14px 18px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.q-number {
+  font-size: 0.85em;
+  color: #7f8c8d;
+  margin-bottom: 6px;
+}
+
+/* Pattern box */
+.pattern-box {
+  background: #f8f9fa;
+  border-left: 5px solid #1A5F7A;
+  padding: 16px 18px;
+  border-radius: 6px;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+.pattern-box strong { color: #1A5F7A; }
+</style>
+
+<script>
+function qcm(optionEl, isCorrect) {
+  const grid = optionEl.closest('.qcm-grid');
+  if (grid.dataset.answered) return;
+  grid.dataset.answered = "true";
+  const opts = grid.querySelectorAll('.qcm-option');
+  opts.forEach(o => {
+    o.style.cursor = 'default';
+    if (o === optionEl) {
+      o.classList.add(isCorrect ? 'correct' : 'wrong');
+      o.querySelector('.badge').textContent = isCorrect ? '✅' : '❌';
+    } else if (o.dataset.correct === "true") {
+      o.classList.add('correct');
+      o.querySelector('.badge').textContent = '✅';
+    }
+  });
+}
+</script>
+
+<div style="text-align:center; margin-top: 40px; line-height: 1.4;">
+  <h1 style="font-size: 2.5em; font-weight: 700; color: #1A5F7A; margin-bottom: 10px;">
+    Programming Language II
+  </h1>
+  <h2 style="font-size: 1.6em; font-weight: 500; color: #555;">
+    Design Patterns & Architecture
+  </h2>
+  <div style="border-bottom: 4px solid #1A5F7A; width: 45%; margin: 18px auto;"></div>
+  <h3 style="margin-top: 25px; font-weight: 700; color: #050E3C">
+    By: MIN Sothearith
+  </h3>
+  <h4 style="font-weight: 700; color: #666;">
+    Phnom Penh International University
+  </h4>
+</div>
+
+## Today's Session
+
+We've mastered the **four pillars of OOP**. Now we go deeper: how to **design** good systems using patterns.
+
+Today we explore **three layers** of design wisdom:
+
+::: {.callout-note}
+## Plan for today
+1. **Review** -- the four pillars recap
+2. **SOLID Principles** -- 5 rules for writing maintainable code
+3. **Gang of Four Patterns** -- proven design solutions
+4. **Architectural Patterns** -- building whole systems
+5. **Putting it together** -- how they all fit
+:::
+
+::: {.callout-tip}
+A **pattern** is a **reusable solution** to a common problem. Not a rule -- a template you adapt to your situation.
+:::
+
+---
+
+# Part 0 -- Review of OOP Four Pillars
+
+---
+
+## The Four Pillars Quick Recap
+
+You already know OOP's foundation:
+
+| Pillar | What it does |
+|--------|-------------|
+| **Encapsulation** | Hide data, provide safe methods |
+| **Inheritance** | Child reuses parent |
+| **Polymorphism** | Same call, different behaviour |
+| **Abstraction** | Hide complexity, show simple interface |
+
+::: {.callout-note}
+These four give you **safe, reusable, flexible, simple** code. Good start.
+:::
+
+::: {.callout-tip}
+Today's patterns **build on** these pillars. They show you *how* to use the pillars to solve real problems.
+:::
+
+---
+
+# Part 1 -- SOLID Principles
+
+---
+
+## What are SOLID Principles?
+
+**SOLID** is an acronym for **five** principles that make code **maintainable**:
+
+::: {.callout-note}
+## The Five Principles
+1. **S** -- Single Responsibility Principle (SRP)
+2. **O** -- Open/Closed Principle (OCP)
+3. **L** -- Liskov Substitution Principle (LSP)
+4. **I** -- Interface Segregation Principle (ISP)
+5. **D** -- Dependency Inversion Principle (DIP)
+:::
+
+::: {.callout-tip}
+These are **not** new features of Python. They are **design rules** -- ways to **think** about your code.
+:::
+
+## Why SOLID?
+
+Bad code becomes **unmaintainable**:
+
+- A class does **too many things** → hard to change one without breaking another
+- Code is **tightly coupled** → change one class, ten others break
+- **New features** are hard to add without rewriting everything
+
+::: {.callout-important}
+SOLID principles help you write code that is **easy to extend**, **hard to break**, and **simple to understand**.
+:::
+
+---
+
+# Principle 1 -- Single Responsibility
+
+---
+
+## Principle 1
+
+<div class="principle-banner">
+  <div class="num">PRINCIPLE 1 OF 5</div>
+  <div class="name">Single Responsibility</div>
+  <div class="tag">A class should have <strong>one reason to change</strong>.</div>
+</div>
+
+::: {.callout-note}
+In plain words: **one class, one job**. Not two, not three -- one.
+:::
+
+## What is it?
+
+<div class="big-center">
+A class should have <strong>only one reason to change</strong> --<br>one reason to **modify** its code.
+</div>
+
+- If a class has **two jobs**, it has **two reasons** to change
+- When one job changes, you must touch the code even if the other job is fine
+- This leads to **bugs** and **confusion**
+
+::: {.callout-tip}
+Imagine a person who is both a chef AND an accountant. If cooking changes, the accounting code could break accidentally.
+:::
+
+## Bad example -- one class, two jobs
+
+```python
+class UserAccount:
+    def __init__(self, username, email):
+        self.username = username
+        self.email = email
+
+    def login(self):
+        print(f"{self.username} logged in.")
+
+    def save_to_database(self):           # Job 1: User data
+        print("Saving user to database...")
+
+    def send_email(self):                 # Job 2: Email
+        print(f"Sending welcome email to {self.email}...")
+```
+
+::: {.callout-important}
+This class has **two responsibilities**: manage user data AND send emails. If either changes, you edit this class.
+:::
+
+## Good example -- split the jobs
+
+```python
+class UserAccount:                # Responsibility 1: User data
+    def __init__(self, username, email):
+        self.username = username
+        self.email = email
+
+    def login(self):
+        print(f"{self.username} logged in.")
+
+class EmailService:               # Responsibility 2: Email
+    def send_welcome(self, email):
+        print(f"Sending welcome email to {email}...")
+
+# Use them together
+user = UserAccount("alice", "alice@mail.com")
+user.login()
+mailer = EmailService()
+mailer.send_welcome(user.email)
+```
+
+::: {.callout-tip}
+Now each class has **one job**. Email changes? Only `EmailService` needs editing.
+:::
+
+## SRP -- without vs with
+
+| Without SRP | With SRP |
+|-------------|----------|
+| One class does everything | Each class does **one thing** |
+| Change user logic → might break email | Change one thing → one class touched |
+| Hard to **test** in isolation | Easy to **test** each responsibility |
+| Messy and hard to understand | Clear and focused |
+
+::: {.callout-note}
+**Why we need it:** clarity and safety. One job per class means **fewer bugs**, easier to test.
+:::
+
+---
+
+# Principle 2 -- Open/Closed
+
+---
+
+## Principle 2
+
+<div class="principle-banner">
+  <div class="num">PRINCIPLE 2 OF 5</div>
+  <div class="name">Open/Closed</div>
+  <div class="tag">Open for <strong>extension</strong>, closed for <strong>modification</strong>.</div>
+</div>
+
+::: {.callout-note}
+A class should be **easy to extend** but **hard to break** by modification.
+:::
+
+## What is it?
+
+<div class="big-center">
+A class should be <strong>open for extension</strong><br>(you can add new features) but <strong>closed for modification</strong><br>(you don't edit the old code).
+</div>
+
+- **Modify** old code → risk breaking it
+- **Extend** with new code → safe, nothing breaks
+
+::: {.callout-tip}
+Like a published book: you don't rewrite chapter 3, you write a new book that continues the story.
+:::
+
+## Bad example -- modify old code every time
+
+```python
+class ReportGenerator:
+    def generate(self, report_type):
+        if report_type == "pdf":
+            return "Generating PDF..."
+        elif report_type == "excel":
+            return "Generating Excel..."
+        elif report_type == "html":
+            return "Generating HTML..."
+        # New format? Edit this code again!
+
+# Adding CSV means editing the class
+```
+
+::: {.callout-important}
+Every new report type means **modifying** this class. We're not extending -- we're rewriting.
+:::
+
+## Good example -- extend, don't modify
+
+```python
+from abc import ABC, abstractmethod
+
+class Report(ABC):
+    @abstractmethod
+    def generate(self):
+        pass
+
+class PDFReport(Report):
+    def generate(self):
+        return "Generating PDF..."
+
+class ExcelReport(Report):
+    def generate(self):
+        return "Generating Excel..."
+
+class CSVReport(Report):              # New format -- new class!
+    def generate(self):
+        return "Generating CSV..."
+
+def run_report(report: Report):       # Works with any Report type
+    return report.generate()
+```
+
+::: {.callout-tip}
+To add CSV? Write a new class. Don't touch the old code. The class is **closed** to modification but **open** to extension through inheritance.
+:::
+
+## OCP -- without vs with
+
+| Without OCP | With OCP |
+|-------------|----------|
+| Every new feature → edit old code | Every new feature → new class |
+| Old code gets messy with if/elif | Old code stays clean |
+| Easy to break what was working | **New code can't break old code** |
+
+::: {.callout-note}
+**Why we need it:** safety. Add features **without** touching proven code.
+:::
+
+---
+
+# Principle 3 -- Liskov Substitution
+
+---
+
+## Principle 3
+
+<div class="principle-banner">
+  <div class="num">PRINCIPLE 3 OF 5</div>
+  <div class="name">Liskov Substitution</div>
+  <div class="tag">A child class should be <strong>usable</strong> anywhere the parent is.</div>
+</div>
+
+::: {.callout-note}
+If Dog is an Animal, you should be able to use Dog anywhere you use Animal.
+:::
+
+## What is it?
+
+<div class="big-center">
+If a class <strong>B</strong> inherits from class <strong>A</strong>,<br>you should be able to <strong>replace A with B</strong> without breaking anything.
+</div>
+
+- A `Dog` object should work anywhere an `Animal` is expected
+- If it doesn't, the inheritance is **wrong**
+
+::: {.callout-tip}
+**"Is-a"** relationship must be **true**. A Penguin is an Animal that swims. But does it fly? No -- so don't inherit from "Bird" if Bird flies.
+:::
+
+## Bad example -- wrong hierarchy
+
+```python
+class Bird:
+    def fly(self):
+        return "Flying..."
+
+class Penguin(Bird):              # Penguin is a Bird... but
+    def fly(self):
+        return "I can't fly!"      # This breaks LSP!
+
+def make_bird_fly(bird: Bird):
+    return bird.fly()             # Works for Bird, fails for Penguin
+
+p = Penguin()
+make_bird_fly(p)                  # Returns "I can't fly!" -- broken promise
+```
+
+::: {.callout-important}
+We said Penguin **is** a Bird, but it can't fly. The contract is **broken**. The code expects birds to fly.
+:::
+
+## Good example -- correct hierarchy
+
+```python
+class Animal:
+    pass
+
+class Bird(Animal):
+    def fly(self):
+        return "Flying..."
+
+class FlyingBird(Bird):           # Only flying birds here
+    pass
+
+class Penguin(Animal):            # Penguin is an Animal, NOT a Bird
+    def swim(self):
+        return "Swimming..."
+
+def make_bird_fly(bird: FlyingBird):
+    return bird.fly()             # Only accepts birds that actually fly
+
+# Now the contract is honest
+flying_bird = FlyingBird()
+make_bird_fly(flying_bird)        # ✅ Works
+
+p = Penguin()
+# make_bird_fly(p)               # ✗ Type error -- as it should be
+```
+
+::: {.callout-tip}
+Now every class that's passed to `make_bird_fly` is **guaranteed** to fly. The contract is **kept**.
+:::
+
+## LSP -- without vs with
+
+| Without LSP | With LSP |
+|-------------|----------|
+| Inheritance used wrongly | Inheritance models **real "is-a"** |
+| Child breaks parent's promises | Child is **safely substitutable** |
+| Code has unexpected failures | Code behaves as expected |
+
+::: {.callout-note}
+**Why we need it:** trust. If B inherits from A, promises made to A are **kept** by B.
+:::
+
+---
+
+# Principle 4 -- Interface Segregation
+
+---
+
+## Principle 4
+
+<div class="principle-banner">
+  <div class="num">PRINCIPLE 4 OF 5</div>
+  <div class="name">Interface Segregation</div>
+  <div class="tag">Don't force a class to use <strong>methods it doesn't need</strong>.</div>
+</div>
+
+::: {.callout-note}
+Many specialized interfaces > one fat, bloated interface.
+:::
+
+## What is it?
+
+<div class="big-center">
+A class should <strong>not</strong> be forced to depend on methods it doesn't use.<br>Create <strong>many small interfaces</strong>, not one big one.
+</div>
+
+- A "fat" interface has methods the class doesn't need
+- The class **must implement** them anyway
+- This creates **useless code** and **confusion**
+
+::: {.callout-tip}
+Like a restaurant menu: don't make a sushi chef implement a dessert menu if they don't make desserts.
+:::
+
+## Bad example -- fat interface
+
+```python
+from abc import ABC, abstractmethod
+
+class Worker(ABC):
+    @abstractmethod
+    def work(self):
+        pass
+
+    @abstractmethod
+    def eat(self):
+        pass
+
+    @abstractmethod
+    def manage_team(self):
+        pass
+
+class Programmer(Worker):           # Programmer must implement ALL
+    def work(self):
+        return "Writing code..."
+    def eat(self):
+        return "Eating lunch..."
+    def manage_team(self):          # Doesn't apply! But must implement
+        return "I don't manage..."
+```
+
+::: {.callout-important}
+A programmer doesn't manage teams, but the interface **forces** the implementation. Wasted code.
+:::
+
+## Good example -- many small interfaces
+
+```python
+from abc import ABC, abstractmethod
+
+class Workable(ABC):
+    @abstractmethod
+    def work(self):
+        pass
+
+class Eatable(ABC):
+    @abstractmethod
+    def eat(self):
+        pass
+
+class Manageable(ABC):
+    @abstractmethod
+    def manage_team(self):
+        pass
+
+class Programmer(Workable, Eatable):
+    def work(self):
+        return "Writing code..."
+    def eat(self):
+        return "Eating lunch..."
+    # No manage_team -- not needed!
+
+class Manager(Workable, Eatable, Manageable):
+    def work(self):
+        return "Planning..."
+    def eat(self):
+        return "Eating lunch..."
+    def manage_team(self):
+        return "Leading team..."
+```
+
+::: {.callout-tip}
+Now each class **only implements** what it needs. Clean and honest.
+:::
+
+## ISP -- without vs with
+
+| Without ISP | With ISP |
+|-------------|----------|
+| One fat interface with everything | Many **small, focused** interfaces |
+| Class implements methods it doesn't use | Class only implements **what applies** |
+| Confusing and wasteful | Clear and purposeful |
+
+::: {.callout-note}
+**Why we need it:** focus. Classes should only do what they need to do.
+:::
+
+---
+
+# Principle 5 -- Dependency Inversion
+
+---
+
+## Principle 5
+
+<div class="principle-banner">
+  <div class="num">PRINCIPLE 5 OF 5</div>
+  <div class="name">Dependency Inversion</div>
+  <div class="tag">Depend on <strong>abstractions</strong>, not concrete details.</div>
+</div>
+
+::: {.callout-note}
+High-level classes shouldn't depend on low-level details. Both should depend on abstractions.
+:::
+
+## What is it?
+
+<div class="big-center">
+Don't have a class <strong>tightly coupled</strong> to another class.<br>Instead, both depend on an <strong>abstract interface</strong>.
+</div>
+
+- **Bad:** Class A directly uses Class B (tightly coupled)
+- **Good:** Both A and B use an abstract interface (loosely coupled)
+
+::: {.callout-tip}
+Like a restaurant kitchen: the chef doesn't need to know which supplier delivers ingredients. Both follow a delivery **contract**.
+:::
+
+## Bad example -- tight coupling
+
+```python
+class MySQLDatabase:
+    def save(self, data):
+        print(f"Saving to MySQL: {data}")
+
+class UserService:
+    def __init__(self):
+        self.db = MySQLDatabase()     # Tightly coupled!
+
+    def save_user(self, user):
+        self.db.save(user)
+
+# Problem: Want to switch to PostgreSQL? Rewrite UserService!
+```
+
+::: {.callout-important}
+`UserService` is **chained** to `MySQLDatabase`. Change the database, break the service.
+:::
+
+## Good example -- depend on abstraction
+
+```python
+from abc import ABC, abstractmethod
+
+class Database(ABC):               # Abstract interface
+    @abstractmethod
+    def save(self, data):
+        pass
+
+class MySQLDatabase(Database):
+    def save(self, data):
+        print(f"Saving to MySQL: {data}")
+
+class PostgresDatabase(Database):
+    def save(self, data):
+        print(f"Saving to Postgres: {data}")
+
+class UserService:
+    def __init__(self, db: Database):    # Depends on abstraction!
+        self.db = db
+
+    def save_user(self, user):
+        self.db.save(user)
+
+# Now switch databases without touching UserService
+user_service = UserService(MySQLDatabase())       # or PostgresDatabase()
+user_service.save_user({"name": "Alice"})
+```
+
+::: {.callout-tip}
+`UserService` doesn't care **which** database. It trusts the **interface**. Swap databases easily.
+:::
+
+## DIP -- without vs with
+
+| Without DIP | With DIP |
+|-------------|----------|
+| Class A depends on Class B directly | Both depend on **abstract interface** |
+| Change B → must change A | Change B → **A is unchanged** |
+| **Tightly coupled** | **Loosely coupled** |
+
+::: {.callout-note}
+**Why we need it:** flexibility. Swap implementations without rewriting dependent code.
+:::
+
+---
+
+# SOLID Summary
+
+---
+
+## The Five Principles Side by Side
+
+| Principle | One-line idea | Why we need it |
+|-----------|---------------|----------------|
+| **S** -- Single Responsibility | One class, **one job** | **Clarity** |
+| **O** -- Open/Closed | Extend, don't **modify** | **Safety** |
+| **L** -- Liskov Substitution | Child is **trustworthy** | **Reliability** |
+| **I** -- Interface Segregation | Only **needed** methods | **Focus** |
+| **D** -- Dependency Inversion | Depend on **abstractions** | **Flexibility** |
+
+::: {.callout-tip}
+Five principles, five reasons: **clear, safe, reliable, focused, flexible** code.
+:::
+
+## How they work together
+
+SOLID principles are **not** independent tools -- they cooperate:
+
+::: {.callout-note}
+- **Single Responsibility** keeps classes focused
+- **Open/Closed** lets you extend without modifying
+- **Liskov Substitution** ensures inheritance is honest
+- **Interface Segregation** makes interfaces precise
+- **Dependency Inversion** keeps classes loosely coupled
+:::
+
+::: {.callout-tip}
+Together, they build code that's **maintainable**, **extensible**, and **resilient**.
+:::
+
+---
+
+# Part 2 -- Gang of Four Patterns
+
+---
+
+## What are Gang of Four Patterns?
+
+Four computer scientists (the "Gang of Four") catalogued **23 design patterns** that solve common problems in OOP.
+
+Grouped into **three categories**:
+
+::: {.callout-note}
+## The Three Categories
+1. **Creational** -- patterns for **creating** objects
+2. **Structural** -- patterns for **arranging** objects and classes
+3. **Behavioral** -- patterns for **communication** between objects
+:::
+
+::: {.callout-tip}
+We'll cover the **most common** ones. The full 23 are in books and online references.
+:::
+
+---
+
+# Creational Patterns
+
+---
+
+## Singleton Pattern
+
+**Problem:** Sometimes you need **exactly one** instance of a class -- and only one.
+
+**Solution:** Make it impossible to create more than one.
+
+```python
+class Database:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+db1 = Database()
+db2 = Database()
+print(db1 is db2)          # True -- same object!
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Database connections, logging, configuration managers -- one shared instance across the whole program.
+</div>
+
+## Factory Pattern
+
+**Problem:** Creating objects is **complex**. You don't want client code to know **how**.
+
+**Solution:** A factory method **creates** the right object.
+
+```python
+from abc import ABC, abstractmethod
+
+class Document(ABC):
+    @abstractmethod
+    def open(self):
+        pass
+
+class PDFDocument(Document):
+    def open(self):
+        return "Opening PDF..."
+
+class WordDocument(Document):
+    def open(self):
+        return "Opening Word..."
+
+class DocumentFactory:
+    @staticmethod
+    def create(doc_type):
+        if doc_type == "pdf":
+            return PDFDocument()
+        elif doc_type == "word":
+            return WordDocument()
+
+# Client code is simple
+doc = DocumentFactory.create("pdf")
+doc.open()
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Database connection pools, UI element creation, file format handlers.
+</div>
+
+---
+
+# Structural Patterns
+
+---
+
+## Decorator Pattern
+
+**Problem:** You want to add features to an object **without changing its class**.
+
+**Solution:** Wrap it in another object that adds the feature.
+
+```python
+class Coffee:
+    def cost(self):
+        return 2.0
+
+class MilkDecorator:
+    def __init__(self, coffee):
+        self.coffee = coffee
+
+    def cost(self):
+        return self.coffee.cost() + 0.5
+
+class SugarDecorator:
+    def __init__(self, coffee):
+        self.coffee = coffee
+
+    def cost(self):
+        return self.coffee.cost() + 0.25
+
+# Stack features
+c = Coffee()
+c = MilkDecorator(c)
+c = SugarDecorator(c)
+print(c.cost())            # 2.75
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Adding logging, security, caching to existing classes without modifying them.
+</div>
+
+## Adapter Pattern
+
+**Problem:** Two classes have **incompatible** interfaces, but you need them to work together.
+
+**Solution:** Create an adapter that **translates** between them.
+
+```python
+class OldPrinter:
+    def print_doc(self, doc):
+        return f"Printing (old): {doc}"
+
+class NewPrinter:
+    def output(self, content):
+        return f"Outputting (new): {content}"
+
+class PrinterAdapter:
+    def __init__(self, new_printer):
+        self.new_printer = new_printer
+
+    def print_doc(self, doc):           # Old interface
+        return self.new_printer.output(doc)  # Calls new interface
+
+# Use old interface with new printer
+adapter = PrinterAdapter(NewPrinter())
+adapter.print_doc("letter.txt")        # Works!
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Legacy code integration, library wrappers, hardware drivers.
+</div>
+
+---
+
+# Behavioral Patterns
+
+---
+
+## Observer Pattern
+
+**Problem:** When one object changes, **many** others need to know immediately.
+
+**Solution:** Let them **register** to be notified.
+
+```python
+class Subject:
+    def __init__(self):
+        self._observers = []
+
+    def attach(self, observer):
+        self._observers.append(observer)
+
+    def notify(self, event):
+        for obs in self._observers:
+            obs.update(event)
+
+class Observer:
+    def update(self, event):
+        print(f"Observer received: {event}")
+
+subj = Subject()
+obs1 = Observer()
+obs2 = Observer()
+
+subj.attach(obs1)
+subj.attach(obs2)
+
+subj.notify("Something happened!")    # Both notified
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Event systems, GUI button clicks, real-time data feeds (stock prices, chat messages).
+</div>
+
+## Strategy Pattern
+
+**Problem:** An object has **multiple** ways to do something, chosen at runtime.
+
+**Solution:** Encapsulate each way in a **strategy** object.
+
+```python
+from abc import ABC, abstractmethod
+
+class SortStrategy(ABC):
+    @abstractmethod
+    def sort(self, data):
+        pass
+
+class BubbleSort(SortStrategy):
+    def sort(self, data):
+        return f"Bubble sorting: {sorted(data)}"
+
+class QuickSort(SortStrategy):
+    def sort(self, data):
+        return f"Quick sorting: {sorted(data)}"
+
+class Sorter:
+    def __init__(self, strategy: SortStrategy):
+        self.strategy = strategy
+
+    def execute(self, data):
+        return self.strategy.sort(data)
+
+# Choose strategy at runtime
+sorter = Sorter(BubbleSort())
+sorter.execute([3, 1, 2])
+
+sorter = Sorter(QuickSort())
+sorter.execute([3, 1, 2])                # Switch strategies easily
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Payment methods (credit card, PayPal, Bitcoin), compression algorithms, routing strategies.
+</div>
+
+---
+
+# Part 3 -- Architectural Patterns
+
+---
+
+## What are Architectural Patterns?
+
+Gang of Four patterns are about **individual classes**. Architectural patterns are about **entire systems**.
+
+They show how to **organize** the whole application structure.
+
+::: {.callout-note}
+## Common Architectural Patterns
+1. **Model-View-Controller (MVC)** -- separate data, display, logic
+2. **Repository Pattern** -- abstract data access
+3. **Dependency Injection** -- loose coupling throughout
+:::
+
+---
+
+## Model-View-Controller (MVC)
+
+**Problem:** Code mixing **data**, **display**, and **business logic** is messy.
+
+**Solution:** Split into three layers:
+
+- **Model** -- the data and business rules
+- **View** -- how it looks to the user
+- **Controller** -- handles user input, updates Model
+
+```python
+# Model -- data and rules
+class User:
+    def __init__(self, name, email):
+        self.name = name
+        self.email = email
+
+# View -- display
+class UserView:
+    def show(self, user):
+        print(f"Name: {user.name}, Email: {user.email}")
+
+# Controller -- logic
+class UserController:
+    def __init__(self, model, view):
+        self.model = model
+        self.view = view
+
+    def update_email(self, new_email):
+        self.model.email = new_email
+        self.view.show(self.model)
+
+user = User("Alice", "alice@mail.com")
+view = UserView()
+ctrl = UserController(user, view)
+ctrl.update_email("alice.new@mail.com")
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Web frameworks (Django, Rails), desktop apps, mobile apps. The three layers keep concerns separate.
+</div>
+
+## Repository Pattern
+
+**Problem:** Data access code is **scattered** throughout the business logic.
+
+**Solution:** Centralize all database operations in a **Repository**.
+
+```python
+from abc import ABC, abstractmethod
+
+class UserRepository(ABC):
+    @abstractmethod
+    def get_by_id(self, user_id):
+        pass
+    @abstractmethod
+    def save(self, user):
+        pass
+
+class SQLUserRepository(UserRepository):
+    def get_by_id(self, user_id):
+        # SQL query here
+        return f"User {user_id} from SQL"
+
+    def save(self, user):
+        # SQL INSERT here
+        print(f"Saving {user} to SQL")
+
+class UserService:                      # Business logic
+    def __init__(self, repo: UserRepository):
+        self.repo = repo
+
+    def register_user(self, user):
+        # Doesn't know if it's SQL, MongoDB, etc.
+        self.repo.save(user)
+
+# Switch databases without changing UserService
+service = UserService(SQLUserRepository())
+service.register_user("Alice")
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Web APIs, data-heavy applications. Keeps business logic separate from database implementation.
+</div>
+
+## Dependency Injection
+
+**Problem:** Classes are **tightly coupled** to their dependencies.
+
+**Solution:** **Inject** dependencies from the outside.
+
+```python
+# BAD: Tight coupling
+class BadEmailService:
+    def __init__(self):
+        self.smtp = SMTPConnection()   # Creates its own dependency
+
+# GOOD: Dependency Injection
+class EmailService:
+    def __init__(self, smtp_connection):
+        self.smtp = smtp_connection    # Receives dependency
+
+class UserService:
+    def __init__(self, email_service, db):
+        self.email = email_service
+        self.db = db
+
+# Assemble dependencies at the top level
+smtp = SMTPConnection()
+email = EmailService(smtp)
+user_service = UserService(email, database)
+```
+
+<div class="pattern-box">
+<strong>Use case:</strong> Large applications, testing, microservices. Makes it easy to swap implementations or create mocks for tests.
+</div>
+
+---
+
+# Putting It All Together
+
+---
+
+## The Big Picture
+
+SOLID principles are **rules for thinking**.
+Gang of Four patterns are **proven solutions**.
+Architectural patterns are **blueprints for systems**.
+
+::: {.callout-note}
+They work together:
+
+- **SOLID** guides your **design decisions**
+- **GoF patterns** show you **how to implement** SOLID
+- **Architectural patterns** organize your **whole system** using SOLID and GoF
+:::
+
+::: {.callout-tip}
+Master all three, and you can design systems that scale, adapt, and last.
+:::
+
+## A Complete Example
+
+Let's build a small system using all three levels:
+
+```python
+from abc import ABC, abstractmethod
+
+# SOLID: Dependency Inversion + Segregation
+class PaymentProcessor(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+class CreditCardProcessor(PaymentProcessor):
+    def process(self, amount):
+        return f"Processing ${amount} on credit card"
+
+class PayPalProcessor(PaymentProcessor):
+    def process(self, amount):
+        return f"Processing ${amount} on PayPal"
+
+# GoF: Strategy Pattern
+class Order:
+    def __init__(self, amount, processor: PaymentProcessor):
+        self.amount = amount
+        self.processor = processor
+
+    def checkout(self):
+        return self.processor.process(self.amount)
+
+# Architectural: Dependency Injection
+class OrderService:
+    def __init__(self, processor: PaymentProcessor):
+        self.processor = processor
+
+    def place_order(self, amount):
+        order = Order(amount, self.processor)
+        return order.checkout()
+
+# Assembly (Dependency Injection)
+processor = CreditCardProcessor()
+service = OrderService(processor)
+service.place_order(99.99)           # Extensible, testable, maintainable
+```
+
+::: {.callout-tip}
+This small example shows all three working together: SOLID thinking, GoF patterns (Strategy), and DI architecture.
+:::
+
+---
+
+# Quick Quiz -- Check Yourself 🎯
+
+---
+
+## Q1 / 6
+
+<div class="q-number">Question 1 of 6 -- SOLID</div>
+<div class="qcm-question">Which SOLID principle says "one class, one job"?</div>
+<div class="qcm-grid">
+  <button class="qcm-option" data-correct="true"  onclick="qcm(this, true)"><span class="badge">·</span><span class="qcm-label">A.</span> Single Responsibility</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">B.</span> Open/Closed</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">C.</span> Liskov Substitution</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">D.</span> Dependency Inversion</button>
+</div>
+
+## Q2 / 6
+
+<div class="q-number">Question 2 of 6 -- SOLID</div>
+<div class="qcm-question">Open/Closed means "open for __ , closed for __"</div>
+<div class="qcm-grid">
+  <button class="qcm-option" data-correct="true"  onclick="qcm(this, true)"><span class="badge">·</span><span class="qcm-label">A.</span> extension, modification</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">B.</span> modification, extension</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">C.</span> testing, production</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">D.</span> reading, writing</button>
+</div>
+
+## Q3 / 6
+
+<div class="q-number">Question 3 of 6 -- GoF Patterns</div>
+<div class="qcm-question">The Singleton pattern ensures...</div>
+<div class="qcm-grid">
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">A.</span> One method per class</button>
+  <button class="qcm-option" data-correct="true"  onclick="qcm(this, true)"><span class="badge">·</span><span class="qcm-label">B.</span> Only one instance exists</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">C.</span> All objects are identical</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">D.</span> No objects can be created</button>
+</div>
+
+## Q4 / 6
+
+<div class="q-number">Question 4 of 6 -- GoF Patterns</div>
+<div class="qcm-question">The Strategy pattern allows...</div>
+<div class="qcm-grid">
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">A.</span> Creating one object in multiple ways</button>
+  <button class="qcm-option" data-correct="true"  onclick="qcm(this, true)"><span class="badge">·</span><span class="qcm-label">B.</span> Switching between different algorithms at runtime</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">C.</span> Wrapping an object to add features</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">D.</span> Making incompatible classes compatible</button>
+</div>
+
+## Q5 / 6
+
+<div class="q-number">Question 5 of 6 -- Architectural Patterns</div>
+<div class="qcm-question">In MVC, the <strong>Model</strong> represents...</div>
+<div class="qcm-grid">
+  <button class="qcm-option" data-correct="true"  onclick="qcm(this, true)"><span class="badge">·</span><span class="qcm-label">A.</span> Data and business rules</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">B.</span> How things look</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">C.</span> Handling user input</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">D.</span> Database connection</button>
+</div>
+
+## Q6 / 6
+
+<div class="q-number">Question 6 of 6 -- Architectural Patterns</div>
+<div class="qcm-question">Dependency Injection means...</div>
+<div class="qcm-grid">
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">A.</span> One class creates all dependencies</button>
+  <button class="qcm-option" data-correct="true"  onclick="qcm(this, true)"><span class="badge">·</span><span class="qcm-label">B.</span> Dependencies are passed in from outside</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">C.</span> Classes create their own dependencies</button>
+  <button class="qcm-option" data-correct="false" onclick="qcm(this, false)"><span class="badge">·</span><span class="qcm-label">D.</span> Dependencies are always singletons</button>
+</div>
+
+---
+
+# Your Turn -- Practice 🛠️
+
+---
+
+## Practice -- How it works
+
+Two exercises covering design patterns. Build small, real examples.
+
+::: {.callout-tip}
+Use the pattern as a **template** -- adapt it to your problem, not the other way around.
+:::
+
+::: {.callout-note}
+Take your time. Patterns make more sense when you **code** them.
+:::
+
+---
+
+# Exercise 1 -- Factory + Strategy
+
+## Build a Payment Processor
+
+**Task:** Create a payment system using **Factory** and **Strategy** patterns:
+
+1. Create an abstract `PaymentMethod` class with `process(amount)` method
+2. Implement two concrete classes: `CreditCard` and `Crypto`
+3. Create a `PaymentFactory` that returns the right method based on type
+4. Create a `Checkout` class that uses a `PaymentMethod` to process orders
+
+**Expected output:**
+```
+Processing $50.0 via Credit Card: Charge on card
+Processing $100.0 via Crypto: Send to blockchain
+```
+
+::: {.callout-note}
+## Hint
+Factory returns the right strategy. Checkout doesn't care which payment method -- it just calls `process()`.
+:::
+
+## Exercise 1 -- Sample Solution
+
+```python
+from abc import ABC, abstractmethod
+
+# Strategy
+class PaymentMethod(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+class CreditCard(PaymentMethod):
+    def process(self, amount):
+        return f"Charge ${amount} on card"
+
+class Crypto(PaymentMethod):
+    def process(self, amount):
+        return f"Send ${amount} to blockchain"
+
+# Factory
+class PaymentFactory:
+    @staticmethod
+    def create(method_type):
+        if method_type == "card":
+            return CreditCard()
+        elif method_type == "crypto":
+            return Crypto()
+
+# Use it
+class Checkout:
+    def __init__(self, payment_method: PaymentMethod):
+        self.payment_method = payment_method
+
+    def complete(self, amount):
+        return self.payment_method.process(amount)
+
+card = PaymentFactory.create("card")
+checkout1 = Checkout(card)
+print(f"Processing ${50.0} via Credit Card: {checkout1.complete(50.0)}")
+
+crypto = PaymentFactory.create("crypto")
+checkout2 = Checkout(crypto)
+print(f"Processing ${100.0} via Crypto: {checkout2.complete(100.0)}")
+```
+
+**Patterns practiced:** Factory (object creation), Strategy (algorithm selection)
+
+---
+
+# Exercise 2 -- Observer Pattern
+
+## Build a Stock Price Alert System
+
+**Task:** Create a system where users get **notified** when a stock price changes:
+
+1. Create a `Stock` class with a `price` attribute
+2. Create an `Investor` class that **observes** stock price changes
+3. When stock price is set, **notify** all investors
+4. Each investor prints when notified
+
+**Expected output:**
+```
+Alice: Stock AAPL changed to $150
+Bob: Stock AAPL changed to $150
+```
+
+::: {.callout-note}
+## Hint
+Stock is the **Subject**. Investors are **Observers**. When price changes, call a notify method.
+:::
+
+## Exercise 2 -- Sample Solution
+
+```python
+class Stock:
+    def __init__(self, symbol, price):
+        self.symbol = symbol
+        self._price = price
+        self._observers = []
+
+    def attach(self, investor):
+        self._observers.append(investor)
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        self._price = value
+        self._notify()
+
+    def _notify(self):
+        for obs in self._observers:
+            obs.update(self.symbol, self._price)
+
+class Investor:
+    def __init__(self, name):
+        self.name = name
+
+    def update(self, symbol, price):
+        print(f"{self.name}: Stock {symbol} changed to ${price}")
+
+# Use it
+stock = Stock("AAPL", 145)
+alice = Investor("Alice")
+bob = Investor("Bob")
+
+stock.attach(alice)
+stock.attach(bob)
+
+stock.price = 150          # Both notified automatically
+```
+
+**Patterns practiced:** Observer (event notification)
+
+---
+
+# What We Learned Today
+
+| Layer | What it does | Why we need it |
+|-------|-------------|----------------|
+| **SOLID Principles** | 5 design **rules** | Think clearly about code |
+| **Gang of Four Patterns** | Proven **solutions** | Avoid reinventing the wheel |
+| **Architectural Patterns** | System **blueprints** | Organize entire applications |
+
+::: {.callout-tip}
+These three layers work **together**: SOLID thinking guides your choices, GoF patterns show how to implement them, and Architectural patterns put it all together.
+:::
+
+## What comes next
+
+You can now **design** systems, not just write code.
+
+::: {.callout-note}
+To keep growing:
+
+- Read **code reviews** and see how patterns are used
+- **Refactor** old code using these principles
+- **Build a project** from scratch with patterns
+- Read **"Design Patterns"** by Gang of Four (or summaries online)
+:::
+
+::: {.callout-tip}
+The best way to learn patterns is to **use** them. Build something, break it, redesign it using SOLID and GoF. 🚀
+:::
+
+---
+
+<div style="text-align:center; margin-top: 80px; line-height: 1.6;">
+  <h1 style="font-size: 3em; font-weight: 700; color: #1A5F7A;">Thank You</h1>
+  <div style="border-bottom: 3px solid #1A5F7A; width: 30%; margin: 24px auto;"></div>
+  <h3 style="font-weight: 700; color: #050E3C; margin-top: 30px;">MIN Sothearith</h3>
+  <h4 style="font-weight: 400; color: #666;">Phnom Penh International University</h4>
+</div>
